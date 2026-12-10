@@ -7,5 +7,6 @@ export default function sitemap() {
   return [
     { url: SITE_URL, lastModified, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_URL}/calculator`, lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/honours`, lastModified, changeFrequency: "monthly", priority: 0.8 },
   ];
 }

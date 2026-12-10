@@ -180,3 +180,13 @@ select optgroup {
     transform: scale(1) translateY(0);
   }
 }
+
+/* Printing the honours results sheet: only the sheet (a direct child of <body>) prints. */
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none !important;
+  }
+  body:has(> [data-print-sheet]) {
+    background: #fff;
+  }
+}

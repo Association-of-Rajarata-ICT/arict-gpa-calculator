@@ -38,6 +38,10 @@ export const FAQ = [
     a: "Download the PDF report before that. It carries a copy of your grades, so choosing Restore from PDF on gpa.arict.lk brings every grade back on any device. Only the file downloaded from the site works; a printed or re-saved copy has no data.",
   },
   {
+    q: "How is the best 65 credits GPA for Honours calculated?",
+    a: "For the Department of Computing Honours call (BSc Honours in IT, or Applied Sciences with Computer Science as the main subject), the Honours page takes every graded GPA course from Year 1 Semester I to Year 3 Semester I and picks the combination that gives the highest GPA at 65 credits; if no combination adds up to exactly 65, it uses the smallest total above 65. FDN courses and IDC 1202 are not counted. Within those credits, D+ and D grades count toward the limit of 8 credits (IT) or 6 credits (Applied Sciences), and no E grade is allowed. It is unofficial: the Department of Computing makes the selection.",
+  },
+  {
     q: "Is this an official calculator?",
     a: "No. It is an unofficial tool made by ARICT, the student association for Information and Communication Technology at Rajarata University. Your official results are on the EIS.",
   },

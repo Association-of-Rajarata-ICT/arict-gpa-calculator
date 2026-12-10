@@ -21,6 +21,7 @@ Most GPA calculators require you to type 30+ course grades manually and only tel
 | **Semester, cumulative & overall GPA** | Follows the FAS Student Handbook 2022/23 grading rules                                                  |
 | **Degree class**                       | First, Second Upper, Second Lower, Pass                                                                 |
 | **Next-class planner**                 | Shows the GPA your remaining courses need; suggests a grade for each; lets you test "what if" changes   |
+| **Honours eligibility (best 65 credits)** | `/honours`: GPA of the best 65 credits from Y1 S1 to Y3 S1, the Department of Computing Honours requirements checked, and the application form numbers with a printable results sheet |
 | **PDF report & backup**                | Exports a designed A4 report; upload it later to restore every grade, even after clearing your browser  |
 | **Privacy-first**                      | Zero passwords stored; credentials are authenticated directly with EIS via a stateless proxy            |
 | **Dark & light themes**                | Works on phone and desktop with smooth animations and responsive design                                 |

@@ -17,5 +17,6 @@ Biological Sciences, Chemical Sciences, Computing (Information Technology), Heal
 ## Pages
 - [Home](https://gpa.arict.lk/): what the calculator does, the PDF report, the grading system and the FAQ
 - [GPA calculator and planner](https://gpa.arict.lk/calculator): pick a department and degree, enter grades, see every GPA and plan the next class
+- [Honours eligibility](https://gpa.arict.lk/honours): for Department of Computing Honours applicants (2021/22 batch), the GPA of the best 65 credits from Year 1 Semester I to Year 3 Semester I, every minimum requirement checked, and the numbers for the application form
 - [ARICT](https://arict.lk): the student association
 - [Past papers](https://papers.arict.lk): past examination papers for the same faculty

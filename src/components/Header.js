@@ -11,13 +11,14 @@ const NAV = [
   { id: "home", label: "Home", page: "/" },
   { id: "calculator", label: "Calculator", page: "/calculator" },
   { id: "planner", label: "Planner", page: "/calculator", hash: "planner" },
+  { id: "honours", label: "Honours", page: "/honours" },
   { id: "report", label: "PDF report", page: "/", hash: "report" },
   { id: "grading", label: "Grading", page: "/", hash: "grading" },
   { id: "faq", label: "FAQ", page: "/", hash: "faq" },
 ];
 // Sections watched by the scroll spy on each page, and which nav item each one lights up.
 const SPY = {
-  "/": { "class-planner": "planner", report: "report", grading: "grading", faq: "faq" },
+  "/": { honours: "honours", "class-planner": "planner", report: "report", grading: "grading", faq: "faq" },
   "/calculator": { planner: "planner" },
 };
 
@@ -101,7 +102,9 @@ export default function Header() {
       ? (SPY["/"][section] ?? "home")
       : pathname.startsWith("/calculator")
         ? (section ? SPY["/calculator"][section] : "calculator")
-        : null;
+        : pathname.startsWith("/honours")
+          ? "honours"
+          : null;
   const hrefOf = (item) => (item.hash ? (pathname === item.page ? `#${item.hash}` : `${item.page}#${item.hash}`) : item.page);
 
   // The highlight slides under the active link.

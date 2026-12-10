@@ -9,6 +9,7 @@ import EISSection from "./EISSection";
 import SemesterCard from "./SemesterCard";
 import SummaryPanel from "./SummaryPanel";
 import PlannerPanel from "./PlannerPanel";
+import HonoursCallout from "./honours/HonoursCallout";
 import DegreeStep from "./DegreeStep";
 import CourseGuide from "./CourseGuide";
 import HeroStage from "./HeroStage";
@@ -370,6 +371,7 @@ export default function Calculator({ intro }) {
                 track={track}
               />
             </div>
+            <HonoursCallout dept={dept} courses={active} grades={data.grades} />
             <PlannerPanel courses={active} data={data} actions={actions} />
           </>
         )}

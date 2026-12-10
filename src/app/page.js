@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, FileText, FileUp, GraduationCap, Layers, PencilLine, RotateCcw, ShieldCheck, Target, TrendingUp, UserRound, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ClipboardList, FileText, FileUp, GraduationCap, Hourglass, Layers, ListChecks, PencilLine, RotateCcw, ShieldCheck, Target, TrendingUp, UserRound, Zap } from "lucide-react";
 import Footer from "@/components/Footer";
 import HeroStage from "@/components/HeroStage";
 import ReportPreview3D from "@/components/motion/ReportPreview3D";
@@ -33,6 +33,7 @@ const JSON_LD = {
         "Restore grades from an exported PDF",
         "Next-class planner: the GPA needed for First Class, Second Upper, Second Lower and Pass, with a target grade for every remaining course",
         "BSc (3 years) and BSc Honours (4 years)",
+        "Honours eligibility: GPA for the best 65 credits (semesters 1–5) with the Department of Computing requirements",
         "Grades stay in the browser, no sign-in",
       ],
       audience: { "@type": "EducationalAudience", educationalRole: "student" },
@@ -78,6 +79,7 @@ export default function Home() {
           <HeroPreview />
         </HeroStage>
         <HowItWorks />
+        <HonoursFeature />
         <PlannerFeature />
         <ReportFeature />
         <Grading />
@@ -330,6 +332,127 @@ function HowItWorks() {
   );
 }
 
+function HonoursFeature() {
+  const points = [
+    {
+      icon: Target,
+      title: "Best 65 credits, picked for you",
+      text: "From Year 1 Semester I to Year 3 Semester I, the combination of courses that gives your highest GPA at 65 credits. FDN courses and IDC 1202 are left out.",
+    },
+    {
+      icon: ListChecks,
+      title: "Every requirement, checked",
+      text: "GPA of 3.00, the D-grade limit (8 credits for IT, 6 for Applied Sciences), no E grades, C+ in the Group Project, and FDN and IDC courses at C or better.",
+    },
+    {
+      icon: ClipboardList,
+      title: "Numbers for your application form",
+      text: "GPA, credits, and credits above and below C, ready to copy, plus a results sheet you can print and attach.",
+    },
+  ];
+  return (
+    <section id="honours" className="relative isolate scroll-mt-24 overflow-hidden border-t border-line">
+      <div className="pointer-events-none absolute top-1/2 -left-40 -z-10 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full bg-brand/10 blur-3xl" aria-hidden />
+      <div className="container-page grid gap-14 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16">
+        <div>
+          <p data-reveal className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wide text-brand uppercase">
+            <span className="rounded-full bg-brand px-2 py-0.5 font-sans text-[10.5px] font-bold tracking-wide text-white">NEW</span>
+            Honours eligibility · 2021/22
+          </p>
+          <h2 data-reveal className="mt-3 max-w-lg font-display text-3xl font-bold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
+            Your best 65 credits, checked against every{" "}
+            <span className="font-serif font-normal tracking-[-0.02em] text-brand italic">Honours requirement.</span>
+          </h2>
+          <p data-reveal className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
+            Applying to the Department of Computing for BSc Honours in IT, or Applied Sciences with Computer Science as the main subject? Applications
+            close on 20 December 2026. See where you stand before you send yours.
+          </p>
+          <ul data-reveal-stagger className="mt-8 grid gap-5">
+            {points.map((p) => (
+              <li key={p.title} className="flex gap-4">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  <p.icon className="size-[18px]" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="font-display text-[15.5px] font-bold text-ink">{p.title}</h3>
+                  <p className="mt-0.5 text-[14px] leading-relaxed text-muted">{p.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/honours"
+            data-reveal
+            data-magnetic
+            className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(229_72_77/0.8)] transition-colors hover:bg-brand-dark"
+          >
+            <GraduationCap className="size-4" aria-hidden /> Check my eligibility
+          </Link>
+        </div>
+        <HonoursPreview />
+      </div>
+    </section>
+  );
+}
+
+// A drawn miniature of the honours page, in the site's own theme. Sample data only.
+function HonoursPreview() {
+  const checks = [
+    { label: "GPA of 3.00 for the best 65 credits", icon: Check, tone: "text-good" },
+    { label: "No more than 8 credits with D grades", icon: Check, tone: "text-good" },
+    { label: "At least C+ for ICT 3411 Group Project", icon: Check, tone: "text-good" },
+    { label: "FDN and compulsory IDC at C or better", icon: Hourglass, tone: "text-muted" },
+  ];
+  const rows = [
+    ["ICT 2403", "Graphics and Image Processing", "4 cr", "A"],
+    ["ICT 2408", "Computer Organization", "4 cr", "B+"],
+    ["ICT 3411", "Group Project", "4 cr", "A-"],
+  ];
+  return (
+    <div data-reveal className="relative mx-auto w-full max-w-[34rem]" aria-hidden>
+      <div className="absolute inset-8 -z-10 rounded-[2rem] bg-brand/20 blur-3xl" />
+      <div className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)]">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div>
+            <p className="font-mono text-[10px] font-medium tracking-wide text-brand uppercase">Honours eligibility</p>
+            <p className="mt-0.5 font-display text-[17px] font-bold tracking-tight text-ink">Can you apply?</p>
+          </div>
+          <span className="rounded-xl border border-line bg-mist px-2.5 py-1.5 text-[11px] font-bold text-ink">IT · up to 8 D credits</span>
+        </div>
+        <div className="grid gap-4 p-4 sm:grid-cols-[9.5rem_1fr]">
+          <div className="rounded-2xl bg-ink p-3.5 text-paper">
+            <p className="text-[9.5px] font-semibold tracking-[0.1em] text-paper/55 uppercase">Best 65 credits</p>
+            <p className="mt-1 font-display text-[30px] leading-none font-extrabold tracking-tight">3.42</p>
+            <p className="mt-1 text-[10.5px] text-paper/65">Meets the 3.00 minimum</p>
+            <div className="relative mt-2.5 h-1.5 rounded-full bg-paper/15">
+              <div className="h-full w-[85%] rounded-full bg-[#e5484d]" />
+            </div>
+            <p className="mt-2.5 text-[10.5px] font-semibold text-paper/85">65 of 77 credits</p>
+          </div>
+          <ul className="divide-y divide-line rounded-2xl border border-line">
+            {checks.map((c) => (
+              <li key={c.label} className="flex items-center gap-2.5 px-3 py-2">
+                <c.icon className={`size-3.5 shrink-0 ${c.tone}`} strokeWidth={2.5} />
+                <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink">{c.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ul className="mx-4 mb-4 divide-y divide-line rounded-2xl border border-line">
+          {rows.map(([code, title, cr, g]) => (
+            <li key={code} className="flex items-center gap-2.5 px-3 py-2">
+              <span className="w-14 shrink-0 font-mono text-[10.5px] font-semibold text-brand">{code}</span>
+              <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink">{title}</span>
+              <span className="text-[10.5px] text-muted">{cr}</span>
+              <span className="rounded-lg border border-dashed border-line-strong px-2 py-0.5 font-display text-[11.5px] font-bold text-ink">{g}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function PlannerFeature() {
   const steps = [
     {
@@ -354,10 +477,7 @@ function PlannerFeature() {
       <div className="container-page grid gap-14 py-20 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
         <PlannerPreview />
         <div className="lg:order-first">
-          <p data-reveal className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wide text-brand uppercase">
-            <span className="rounded-full bg-brand px-2 py-0.5 font-sans text-[10.5px] font-bold tracking-wide text-white">NEW</span>
-            Next-class planner
-          </p>
+          <p data-reveal className="font-mono text-xs font-medium tracking-wide text-brand uppercase">Next-class planner</p>
           <h2 data-reveal className="mt-3 max-w-lg font-display text-3xl font-bold tracking-[-0.03em] text-balance text-ink sm:text-4xl">
             Know exactly what it takes to reach the{" "}
             <span className="font-serif font-normal tracking-[-0.02em] text-brand italic">next class.</span>

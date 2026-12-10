@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Info } from "lucide-react";
-import { buildCourses, getDepartment } from "@/lib/gpa";
-import { defaultProgramme, evaluateHonours, PROGRAMMES } from "@/lib/honours";
+import { getDepartment } from "@/lib/gpa";
+import { activeCourses, defaultProgramme, evaluateHonours, PROGRAMMES } from "@/lib/honours";
 import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, mergeImported, saveProfile, saveState } from "@/lib/storage";
 import EISSection from "../EISSection";
 import HeroStage from "../HeroStage";
@@ -42,11 +42,7 @@ export default function HonoursChecker({ intro }) {
   const data = (dept && state.data[dept.id]) || EMPTY_DEPT_DATA;
   const programme = choice ?? defaultProgramme(state.dept);
 
-  const courses = useMemo(() => {
-    if (!dept) return [];
-    const hidden = new Set(data.hidden);
-    return buildCourses(dept, data).filter((c) => !hidden.has(c.id));
-  }, [dept, data]);
+  const courses = useMemo(() => (dept ? activeCourses(dept, data) : []), [dept, data]);
   const result = useMemo(
     () => evaluateHonours({ courses, grades: data.grades, expected: data.expected, programme }),
     [courses, data.grades, data.expected, programme],
@@ -78,7 +74,7 @@ export default function HonoursChecker({ intro }) {
       <HeroStage anchorId="eis-section">
         {intro}
         <div data-hero="5" className="mt-20 sm:mt-28">
-          <EISSection onRestore={importState} selectedDept={dept} data={state.data} />
+          <EISSection onRestore={importState} selectedDept={dept} data={state.data} scrollTarget="honours-check" />
         </div>
       </HeroStage>
 
@@ -114,7 +110,7 @@ export default function HonoursChecker({ intro }) {
               </div>
               <aside className="order-1 grid gap-5 lg:sticky lg:top-24 lg:order-2" aria-label="Best 65 credits summary">
                 <Headline result={result} onClearExpected={clearExpected} />
-                <FormNumbers result={result} details={details} onDetails={setDetails} />
+                <FormNumbers result={result} details={details} onDetails={setDetails} deptId={dept.id} />
               </aside>
             </div>
 

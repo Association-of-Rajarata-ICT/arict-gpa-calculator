@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Check, ClipboardCopy, Hourglass, Printer, TriangleAlert, X } from "lucide-react";
 import { displayCode, formatGpa } from "@/lib/gpa";
 import { MIN_GPA, TARGET_CREDITS } from "@/lib/honours";
+import { formatRegNo, parseRegNo, prefixesFor, regNoError } from "@/lib/regno";
+import { loadProfile, saveProfile } from "@/lib/storage";
 import AnimatedNumber from "../motion/AnimatedNumber";
 import ExpectedGrade from "./ExpectedGrade";
 
@@ -121,18 +123,33 @@ export function Checklist({ result, onExpect }) {
 }
 
 // The numbers for the form's "Results" box, with copy and print.
-export function FormNumbers({ result, details, onDetails }) {
-  const [copied, setCopied] = useState(false);
+export function FormNumbers({ result, details, onDetails, deptId }) {
+  const [copy, setCopy] = useState(null); // null, "ok" or "failed"
   const rows = formRows(result);
+  const parsed = parseRegNo(details.regNo);
+  const regProblem = !details.regNo.trim()
+    ? null
+    : parsed
+      ? regNoError(parsed)
+      : `Enter it as ${prefixesFor(deptId)[0]}/2022/074.`;
 
-  async function copy() {
+  async function copyRows() {
     try {
       await navigator.clipboard.writeText(rows.map(([k, v]) => `${k}: ${v}`).join("\n"));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopy("ok");
     } catch {
-      setCopied(false);
+      setCopy("failed");
     }
+    setTimeout(() => setCopy(null), 4000);
+  }
+
+  // Remembered on this device with the name the PDF report uses; a valid number is saved in its standard form.
+  function saveDetails() {
+    const regNo = parsed && !regNoError(parsed) ? formatRegNo(parsed) : details.regNo.trim();
+    if (regNo !== details.regNo) onDetails({ ...details, regNo });
+    // Keep the EIS connection flag as it is: saveProfile would otherwise reset it.
+    const { isEis, lastSync } = loadProfile();
+    saveProfile({ name: details.name.trim(), regNo: parsed && !regNoError(parsed) ? regNo : "", isEis, lastSync });
   }
 
   return (
@@ -149,7 +166,9 @@ export function FormNumbers({ result, details, onDetails }) {
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-[12px] leading-snug text-muted">Every figure is for your best {result.credits || TARGET_CREDITS} credits.</p>
+      <p className="mt-2 text-[12px] leading-snug text-muted">
+        {result.credits > 0 ? `Every figure is for your best ${result.credits} credits.` : `Add grades to get the figures for your best ${TARGET_CREDITS} credits.`}
+      </p>
       {result.expectedCount > 0 && (
         <p className="mt-1.5 text-[12px] leading-snug font-medium text-brand">
           Includes {result.expectedCount} expected {result.expectedCount === 1 ? "grade" : "grades"}. Use your real results on the form.
@@ -162,7 +181,8 @@ export function FormNumbers({ result, details, onDetails }) {
           <input
             value={details.name}
             onChange={(e) => onDetails({ ...details, name: e.target.value })}
-            className="h-10 rounded-xl border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus:border-ink"
+            onBlur={saveDetails}
+            className="h-10 rounded-xl border border-line-strong bg-paper px-3 text-[14px] text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/15"
             autoComplete="name"
           />
         </label>
@@ -171,29 +191,41 @@ export function FormNumbers({ result, details, onDetails }) {
           <input
             value={details.regNo}
             onChange={(e) => onDetails({ ...details, regNo: e.target.value })}
-            placeholder="ICT/2022/000"
-            className="h-10 rounded-xl border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus:border-ink"
+            onBlur={saveDetails}
+            placeholder={`${prefixesFor(deptId)[0]}/2022/074`}
+            aria-invalid={Boolean(regProblem)}
+            className="h-10 rounded-xl border border-line-strong bg-paper px-3 text-[14px] text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/15"
           />
+          {regProblem && (
+            <span role="alert" className="text-[12px] font-medium text-brand">
+              {regProblem}
+            </span>
+          )}
         </label>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
         <button
           type="button"
-          onClick={copy}
+          onClick={copyRows}
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-mist"
         >
-          {copied ? <Check className="size-4 text-good" aria-hidden /> : <ClipboardCopy className="size-4" aria-hidden />}
-          {copied ? "Copied" : "Copy"}
+          {copy === "ok" ? <Check className="size-4 text-good" aria-hidden /> : <ClipboardCopy className="size-4" aria-hidden />}
+          {copy === "ok" ? "Copied" : "Copy"}
         </button>
         <button
           type="button"
           onClick={() => window.print()}
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper transition-colors hover:bg-brand hover:text-white"
         >
-          <Printer className="size-4" aria-hidden /> Results sheet
+          <Printer className="size-4" aria-hidden /> Print results sheet
         </button>
       </div>
+      {copy === "failed" && (
+        <p role="alert" className="mt-2 text-[12px] font-medium text-brand">
+          Couldn&rsquo;t copy here. Select the figures above and copy them by hand.
+        </p>
+      )}
     </section>
   );
 }

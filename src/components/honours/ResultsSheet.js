@@ -6,6 +6,8 @@ import { formRows } from "./HonoursResult";
 
 // The self-prepared results sheet the application asks for. Rendered straight into <body> and hidden on screen;
 // when printing, globals.css hides every other child of <body>. Plain black on white, whatever the site theme.
+// It is not an official document, so every printed page carries a DRAFT watermark: a fixed element repeats on
+// each page when printed.
 export default function ResultsSheet({ result, details, programme }) {
   const counted = new Set(result.selected.map((c) => c.id));
   const all = [...result.selected, ...result.leftOut].sort(
@@ -13,6 +15,12 @@ export default function ResultsSheet({ result, details, programme }) {
   );
   return createPortal(
     <div data-print-sheet className="hidden bg-white p-8 text-[11pt] text-black print:block">
+      <div className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center" aria-hidden>
+        <span className="-rotate-[35deg] text-[120pt] leading-none font-black tracking-[0.15em] text-black/[0.07] select-none">DRAFT</span>
+      </div>
+      <p className="mb-3 border border-black px-2 py-1 text-[9pt] font-bold tracking-wide uppercase">
+        Draft · Not an official document · Prepared by the student from their own grades
+      </p>
       <h1 className="text-[16pt] font-bold">Results sheet: Year 1 Semester I to Year 3 Semester I</h1>
       <p className="mt-1">Application for {programme.label}</p>
       <table className="mt-4 w-full border-collapse">
@@ -31,7 +39,7 @@ export default function ResultsSheet({ result, details, programme }) {
       <table className="mt-4 w-full border-collapse">
         <thead>
           <tr>
-            {["Semester", "Course code", "Course title", "Credits", "Grade", "In best 65"].map((h) => (
+            {["Semester", "Course code", "Course title", "Credits", "Grade", `In best ${result.credits}`].map((h) => (
               <th key={h} className="border border-black px-2 py-1 text-left">
                 {h}
               </th>
@@ -64,7 +72,9 @@ export default function ResultsSheet({ result, details, programme }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-4 text-[9pt]">Prepared with gpa.arict.lk from the student&rsquo;s own grades. Official results are on the EIS.</p>
+      <p className="mt-4 text-[9pt]">
+        Draft prepared with gpa.arict.lk from the student&rsquo;s own grades. Not an official document: official results are on the EIS.
+      </p>
     </div>,
     document.body,
   );

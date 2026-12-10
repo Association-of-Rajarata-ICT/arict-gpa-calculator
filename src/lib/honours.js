@@ -1,6 +1,6 @@
 // Honours eligibility for the Department of Computing (2021/22 call): the GPA of the best 65 credits
 // from semesters 1–5, and the minimum requirements in the 2026 application form.
-import { displayCode, earnsCredit, GRADE_POINTS, isNonGpaCode, truncate2 } from "@/lib/gpa";
+import { buildCourses, displayCode, earnsCredit, GRADE_POINTS, isNonGpaCode, truncate2 } from "@/lib/gpa";
 
 export const TARGET_CREDITS = 65;
 export const D_GRADES = ["D+", "D"];
@@ -15,6 +15,12 @@ export const PROGRAMMES = {
 /** Y1 S1 to Y3 S1: the five semesters the application counts. */
 export function inFirstFive(course) {
   return course.year < 3 || (course.year === 3 && course.semester === 1);
+}
+
+/** The student's course list with their own changes applied: moved courses in their new semester, hidden ones gone. */
+export function activeCourses(dept, data) {
+  const hidden = new Set(data.hidden);
+  return buildCourses(dept, data).filter((c) => !hidden.has(c.id));
 }
 
 export function defaultProgramme(deptId) {

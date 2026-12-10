@@ -203,3 +203,16 @@ test("an import keeps the expected grades already saved", () => {
   assert.deepEqual(merged.data.it.grades, { ICT3411: "B" });
   assert.deepEqual(merged.data.it.expected, { IDC1202: "C" });
 });
+
+import { activeCourses } from "../src/lib/honours.js";
+import { getDepartment } from "../src/lib/gpa.js";
+import { EMPTY_DEPT_DATA } from "../src/lib/storage.js";
+
+test("hidden courses are left out and moved ones counted", () => {
+  const data = { ...EMPTY_DEPT_DATA, hidden: ["ICT1404"], moved: { IDC3201: 1 }, grades: { ICT1404: "A", IDC3201: "B" } };
+  const courses = activeCourses(getDepartment("it"), data);
+  assert.ok(!courses.some((c) => c.id === "ICT1404"));
+  const r = evaluateHonours({ courses, grades: data.grades, programme: "it" });
+  assert.ok(!r.selected.some((c) => c.code === "ICT1404"));
+  assert.ok(r.selected.some((c) => c.code === "IDC3201"));
+});

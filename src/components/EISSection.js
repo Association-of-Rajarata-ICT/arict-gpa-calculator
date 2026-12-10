@@ -12,7 +12,8 @@ import EISLoginDialog from "./EISLoginDialog";
  * Positioned before the Department Picker as the primary, recommended 1-click option.
  * Remembers the connected EIS profile in localStorage so students don't need to re-login every time.
  */
-export default function EISSection({ onRestore, selectedDept, data }) {
+// scrollTarget: the section to bring into view after a successful import (the calculator by default).
+export default function EISSection({ onRestore, selectedDept, data, scrollTarget = "calculator" }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [eisProfile, setEisProfile] = useState(null);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -49,7 +50,7 @@ export default function EISSection({ onRestore, selectedDept, data }) {
     setDialogOpen(false);
     if (res?.success) {
       // Scroll to calculator only after modal has closed and body scroll is restored
-      setTimeout(() => scrollToId("calculator"), 120);
+      setTimeout(() => scrollToId(scrollTarget), 120);
     }
   }
 

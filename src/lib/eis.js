@@ -3,7 +3,7 @@
 // { dept, data: { [deptId]: { grades, hidden, custom, ... } } } shape the calculator expects.
 
 import { DEPARTMENTS } from "@/data/departments";
-import { normalizeCode, findCourse, GRADES, buildCourses } from "@/lib/gpa";
+import { normalizeCode, findCourse, GRADES, buildCourses, creditsFor, isNonGpaCode } from "@/lib/gpa";
 import { EMPTY_DEPT_DATA } from "@/lib/storage";
 
 const VALID_GRADES = new Set(GRADES.map((g) => g.grade));
@@ -137,8 +137,9 @@ export function buildImportState(eisData) {
         title: c.title,
         year: c.year,
         semester: c.semester,
-        credits: Number(code.charAt(4)) || 0, // second digit of code = credits
-        nonGpa: false,
+        // Second digit of the code = credits; FDN courses and IDC 1202 carry none and stay out of the GPA.
+        credits: creditsFor(code),
+        nonGpa: isNonGpaCode(code),
       });
       if (c.grade) {
         grades[customId] = c.grade;

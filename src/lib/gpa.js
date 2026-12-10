@@ -114,7 +114,9 @@ export function buildCourses(dept, data) {
     if ((own && enabled.has(prefix)) || shared.has(c.code)) courses.push(toCourse(c));
   }
   for (const c of data.custom || []) {
-    courses.push(toCourse(c, { credits: Number(c.credits) || 0, nonGpa: Boolean(c.nonGpa), custom: true, id: c.id }));
+    // A non-GPA code (FDN, IDC 1202) never counts, even when an older EIS import saved it as a GPA course.
+    const nonGpa = Boolean(c.nonGpa) || isNonGpaCode(c.code);
+    courses.push(toCourse(c, { credits: nonGpa ? 0 : Number(c.credits) || 0, nonGpa, custom: true, id: c.id }));
   }
   const moved = data.moved || {};
   for (const c of courses) {

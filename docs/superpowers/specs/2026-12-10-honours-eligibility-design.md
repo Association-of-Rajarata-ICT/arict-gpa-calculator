@@ -140,3 +140,17 @@ Definitions:
 
 1. The form's GPA is the best-65 GPA, not the GPA of all semester 1–5 courses.
 2. D+ counts toward the D-credit limit along with D.
+
+## Addendum (2026-12-10): expected grades
+
+Approved by the user (approach A).
+
+- **The problem.** A check whose course has no grade yet shows "Can't tell yet". Today that is usually the ICT 3411 Group Project (4 credits, counted in the 65) or IDC 1202 (no GPA credits). A student should be able to enter the grade they expect and see the GPA and every check update.
+- **Where the grade is stored.** Expected grades live in `data.expected` (`{ [courseId]: grade }`), saved with the rest of the state and kept by `sanitize`. They never go into `data.grades`, so the calculator and its PDF report are unchanged.
+- **Which grade is used.** A real grade always wins. An expected grade is used only while the course has no real grade.
+- **How expected grades are shown.**
+  - Each "Can't tell yet" check gets a grade dropdown for the course(s) it is waiting on.
+  - Every course in the "No grade yet" list gets the same dropdown.
+  - Any course using an expected grade is marked "Expected" in the course list and on the results sheet.
+  - The headline says "Includes N expected grade(s)" with a Clear button that removes them all.
+  - The form numbers note that they include expected grades.

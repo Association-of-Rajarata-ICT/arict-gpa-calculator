@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, GraduationCap, Info } from "lucide-react";
 import { buildCourses, getDepartment } from "@/lib/gpa";
 import { defaultProgramme, evaluateHonours, PROGRAMMES } from "@/lib/honours";
-import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, saveProfile, saveState } from "@/lib/storage";
+import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, mergeImported, saveProfile, saveState } from "@/lib/storage";
 import EISSection from "../EISSection";
 import HeroStage from "../HeroStage";
 import { Checklist, FormNumbers, Headline } from "./HonoursResult";
@@ -47,10 +47,25 @@ export default function HonoursChecker({ intro }) {
     const hidden = new Set(data.hidden);
     return buildCourses(dept, data).filter((c) => !hidden.has(c.id));
   }, [dept, data]);
-  const result = useMemo(() => evaluateHonours({ courses, grades: data.grades, programme }), [courses, data.grades, programme]);
+  const result = useMemo(
+    () => evaluateHonours({ courses, grades: data.grades, expected: data.expected, programme }),
+    [courses, data.grades, data.expected, programme],
+  );
+
+  // Expected grades stay apart from real ones: the calculator and its report never see them.
+  function setExpected(id, grade) {
+    setState((s) => {
+      const d = s.data[s.dept] || EMPTY_DEPT_DATA;
+      const expected = { ...(d.expected || {}) };
+      if (grade) expected[id] = grade;
+      else delete expected[id];
+      return { ...s, data: { ...s.data, [s.dept]: { ...d, expected } } };
+    });
+  }
+  const clearExpected = () => setState((s) => ({ ...s, data: { ...s.data, [s.dept]: { ...(s.data[s.dept] || EMPTY_DEPT_DATA), expected: {} } } }));
 
   function importState({ state: next, profile, source }) {
-    setState((s) => ({ version: 1, dept: next.dept || s.dept, data: { ...s.data, ...next.data } }));
+    setState((s) => mergeImported(s, next));
     setChoice(null);
     if (profile && (profile.name || profile.regNo)) {
       saveProfile({ ...profile, isEis: source === "eis" });
@@ -94,11 +109,11 @@ export default function HonoursChecker({ intro }) {
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
               <div className="order-2 min-w-0 lg:order-1">
-                <Checklist result={result} />
-                <HonoursCourses result={result} />
+                <Checklist result={result} onExpect={setExpected} />
+                <HonoursCourses result={result} onExpect={setExpected} />
               </div>
               <aside className="order-1 grid gap-5 lg:sticky lg:top-24 lg:order-2" aria-label="Best 65 credits summary">
-                <Headline result={result} />
+                <Headline result={result} onClearExpected={clearExpected} />
                 <FormNumbers result={result} details={details} onDetails={setDetails} />
               </aside>
             </div>

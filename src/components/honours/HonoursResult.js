@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Check, ClipboardCopy, Hourglass, Printer, TriangleAlert, X } from "lucide-react";
-import { formatGpa } from "@/lib/gpa";
+import { displayCode, formatGpa } from "@/lib/gpa";
 import { MIN_GPA, TARGET_CREDITS } from "@/lib/honours";
 import AnimatedNumber from "../motion/AnimatedNumber";
+import ExpectedGrade from "./ExpectedGrade";
 
 const STATUS = {
   pass: { icon: Check, tone: "text-good", word: "Met" },
@@ -26,8 +27,8 @@ export function formRows(result) {
 }
 
 // The best-65 GPA, in the dark block the calculator's summary uses.
-export function Headline({ result }) {
-  const { gpa, credits, available, pending, provisional } = result;
+export function Headline({ result, onClearExpected }) {
+  const { gpa, credits, available, pending, provisional, expectedCount } = result;
   const pct = gpa != null ? (gpa / 4) * 100 : 0;
   const meets = gpa != null && gpa >= MIN_GPA;
   return (
@@ -58,15 +59,25 @@ export function Headline({ result }) {
               Provisional.{" "}
               {available < TARGET_CREDITS ? `Only ${available} graded credits in semesters 1–5 so far. ` : ""}
               {pending.length > 0 ? `${pending.length} ${pending.length === 1 ? "course has" : "courses have"} no grade yet.` : ""}
+              {expectedCount > 0 ? `Includes ${expectedCount} expected ${expectedCount === 1 ? "grade" : "grades"}.` : ""}
             </span>
           </p>
+        )}
+        {expectedCount > 0 && (
+          <button
+            type="button"
+            onClick={onClearExpected}
+            className="mt-2 inline-flex h-8 items-center rounded-full border border-white/20 px-3 text-[12px] font-semibold text-white/80 transition-colors hover:border-white/50 hover:text-white"
+          >
+            Clear expected grades
+          </button>
         )}
       </div>
     </div>
   );
 }
 
-export function Checklist({ result }) {
+export function Checklist({ result, onExpect }) {
   return (
     <section id="eligibility" aria-labelledby="eligibility-title" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-surface">
       <div className="border-b border-line px-5 py-6 sm:px-7">
@@ -90,6 +101,16 @@ export function Checklist({ result }) {
                   <span className={`text-[12px] font-semibold ${s.tone}`}>{s.word}</span>
                 </div>
                 <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{c.detail}</p>
+                {c.editable?.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2">
+                    {c.editable.map((course) => (
+                      <label key={course.id} className="inline-flex items-center gap-2 text-[12.5px] font-medium text-body">
+                        <span className="font-mono text-[12px] font-semibold text-brand">{displayCode(course.code)}</span>
+                        <ExpectedGrade course={course} onExpect={onExpect} compact />
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             </li>
           );
@@ -129,6 +150,11 @@ export function FormNumbers({ result, details, onDetails }) {
         ))}
       </dl>
       <p className="mt-2 text-[12px] leading-snug text-muted">Every figure is for your best {result.credits || TARGET_CREDITS} credits.</p>
+      {result.expectedCount > 0 && (
+        <p className="mt-1.5 text-[12px] leading-snug font-medium text-brand">
+          Includes {result.expectedCount} expected {result.expectedCount === 1 ? "grade" : "grades"}. Use your real results on the form.
+        </p>
+      )}
 
       <div className="mt-4 grid gap-2">
         <label className="grid gap-1 text-[12px] font-medium text-muted">

@@ -1,4 +1,5 @@
 import { displayCode, ROMAN } from "@/lib/gpa";
+import ExpectedGrade from "./ExpectedGrade";
 
 function bySemester(list) {
   const map = new Map();
@@ -11,7 +12,7 @@ function bySemester(list) {
 }
 
 // The courses in the best 65 credits, and the graded ones left out, grouped by semester.
-export default function HonoursCourses({ result }) {
+export default function HonoursCourses({ result, onExpect }) {
   const { selected, leftOut, pending, credits } = result;
   if (!selected.length && !pending.length) return null;
   return (
@@ -27,20 +28,20 @@ export default function HonoursCourses({ result }) {
       </div>
       <div className="grid gap-6 px-5 py-6 sm:px-7">
         {bySemester(selected).map((g) => (
-          <Group key={`${g.year}-${g.semester}`} group={g} />
+          <Group key={`${g.year}-${g.semester}`} group={g} onExpect={onExpect} />
         ))}
         {leftOut.length > 0 && (
           <div>
             <h3 className="font-display text-[15px] font-bold text-ink">Left out</h3>
             <p className="text-[13px] text-muted">Graded, but lower than the courses above. They don&rsquo;t count toward the 65.</p>
-            <Rows courses={leftOut} muted />
+            <Rows courses={leftOut} onExpect={onExpect} muted />
           </div>
         )}
         {pending.length > 0 && (
           <div>
             <h3 className="font-display text-[15px] font-bold text-ink">No grade yet</h3>
-            <p className="text-[13px] text-muted">Add these in the calculator if your results are out.</p>
-            <Rows courses={pending} muted />
+            <p className="text-[13px] text-muted">Set the grade you expect to see where you&rsquo;d stand, or add your results in the calculator.</p>
+            <Rows courses={pending} onExpect={onExpect} muted />
           </div>
         )}
       </div>
@@ -48,7 +49,7 @@ export default function HonoursCourses({ result }) {
   );
 }
 
-function Group({ group }) {
+function Group({ group, onExpect }) {
   const total = group.courses.reduce((s, c) => s + c.credits, 0);
   return (
     <div>
@@ -58,20 +59,25 @@ function Group({ group }) {
         </h3>
         <span className="text-[12.5px] text-muted">{total} credits</span>
       </div>
-      <Rows courses={group.courses} />
+      <Rows courses={group.courses} onExpect={onExpect} />
     </div>
   );
 }
 
-function Rows({ courses, muted = false }) {
+// A course with a real grade shows it; one with no result yet, or an expected grade, gets the expected-grade picker.
+function Rows({ courses, onExpect, muted = false }) {
   return (
-    <ul className={`mt-2 divide-y divide-line rounded-2xl border border-line ${muted ? "opacity-70" : ""}`}>
+    <ul className={`mt-2 divide-y divide-line rounded-2xl border border-line ${muted ? "[&>li>span]:opacity-70" : ""}`}>
       {courses.map((c) => (
         <li key={c.id} className="flex items-center gap-3 px-3.5 py-2.5">
           <span className="w-16 shrink-0 font-mono text-[12px] font-semibold text-brand">{displayCode(c.code)}</span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{c.title}</span>
           <span className="text-[12px] text-muted">{c.credits} cr</span>
-          <span className="w-9 rounded-lg border border-line-strong py-0.5 text-center font-display text-[13px] font-bold text-ink">{c.grade || "—"}</span>
+          {c.expected || !c.grade ? (
+            <ExpectedGrade course={c} onExpect={onExpect} compact />
+          ) : (
+            <span className="w-9 rounded-lg border border-line-strong py-0.5 text-center font-display text-[13px] font-bold text-ink">{c.grade}</span>
+          )}
         </li>
       ))}
     </ul>

@@ -27,12 +27,21 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * Best-65 GPA and the 2026 application form's minimum requirements for one programme.
- * `courses` is the student's active course list (hidden courses already removed).
+ * `courses` is the student's active course list (hidden courses already removed). `expected` holds grades the
+ * student expects for courses with no result yet: a real grade always wins, an expected one stands in until then.
  */
-export function evaluateHonours({ courses, grades, programme }) {
+export function evaluateHonours({ courses, grades: real, expected = {}, programme }) {
   const prog = PROGRAMMES[programme] || PROGRAMMES.it;
+  const isExpected = (c) => !hasGrade(real, c) && hasGrade(expected, c);
+  const grades = {};
+  for (const c of courses) {
+    if (hasGrade(real, c)) grades[c.id] = real[c.id];
+    else if (hasGrade(expected, c)) grades[c.id] = expected[c.id];
+  }
+  const row = (c) => ({ ...c, grade: grades[c.id] ?? null, expected: isExpected(c) });
+
   const counted = courses.filter((c) => inFirstFive(c) && isGpaCourse(c));
-  const graded = counted.filter((c) => hasGrade(grades, c)).map((c) => ({ ...c, grade: grades[c.id] }));
+  const graded = counted.filter((c) => hasGrade(grades, c)).map(row);
   const pending = counted.filter((c) => !hasGrade(grades, c));
   const available = graded.reduce((s, c) => s + c.credits, 0);
 
@@ -68,22 +77,24 @@ export function evaluateHonours({ courses, grades, programme }) {
       label: "No credits with an E grade",
       detail: credits === 0 ? "No graded courses in semesters 1–5 yet." : eCredits === 0 ? "No E grade in your best credits." : `${plural(eCredits, "credit")} with E in your best ${credits}.`,
     },
-    groupProjectCheck(courses, grades, prog),
+    groupProjectCheck(courses, grades, prog, real, row),
     {
       id: "groupMarks",
       status: "reminder",
       label: "At least 40% in the group project's individual components",
       detail: "Your individual marks aren't on the EIS. The department releases them; check that you have 40% or more.",
     },
-    foundationCheck(courses, grades, prog),
+    foundationCheck(courses, grades, prog, real, row),
   ];
+  const usedExpected = new Set([...graded, ...checks.flatMap((c) => c.editable || [])].filter((c) => c.expected).map((c) => c.id));
 
   return {
     programme: prog.id,
     gpa,
     credits,
     available,
-    provisional: available < TARGET_CREDITS || pending.length > 0,
+    provisional: available < TARGET_CREDITS || pending.length > 0 || usedExpected.size > 0,
+    expectedCount: usedExpected.size,
     selected,
     leftOut,
     pending,
@@ -100,35 +111,41 @@ export function evaluateHonours({ courses, grades, programme }) {
   };
 }
 
-function groupProjectCheck(courses, grades, prog) {
+// `editable` lists the courses a check waits on that have no real grade, so the student can set an expected one.
+function groupProjectCheck(courses, grades, prog, real, row) {
   const label = `At least C+ for ${displayCode(prog.groupProject)} Group Project`;
   const gp = courses.find((c) => c.code === prog.groupProject);
+  const editable = gp && !hasGrade(real, gp) ? [row(gp)] : [];
   const grade = gp && grades[gp.id];
   if (!(grade in GRADE_POINTS)) {
-    return { id: "groupProject", status: "unknown", label, detail: gp ? "No grade yet." : "Not in your course list. Add it in the calculator." };
+    return { id: "groupProject", status: "unknown", label, detail: gp ? "No grade yet. Set the grade you expect to see where you'd stand." : "Not in your course list. Add it in the calculator.", editable };
   }
   return {
     id: "groupProject",
     status: GRADE_POINTS[grade] >= MIN_GROUP_PROJECT ? "pass" : "fail",
     label,
-    detail: `Your grade: ${grade}.`,
+    detail: editable.length ? `No result yet. Using the grade you expect: ${grade}.` : `Your grade: ${grade}.`,
+    editable,
   };
 }
 
 // Foundation courses and the compulsory IDCs need C or better. IDC 3201 (compulsory for IT) sits in
 // Year 3 Semester II, so it is only checked once it has a grade.
-function foundationCheck(courses, grades, prog) {
+function foundationCheck(courses, grades, prog, real, row) {
   const label = "Foundation (FDN) and compulsory IDC courses at C or better";
   const required = courses.filter(
     (c) => c.code.startsWith("FDN") || c.code === "IDC1201" || c.code === "IDC1202" || (prog.id === "it" && c.code === "IDC3201" && hasGrade(grades, c)),
   );
-  if (!required.length) return { id: "foundation", status: "unknown", label, detail: "None of these courses are in your course list." };
+  const editable = required.filter((c) => !hasGrade(real, c)).map(row);
+  if (!required.length) return { id: "foundation", status: "unknown", label, detail: "None of these courses are in your course list.", editable };
   const below = required.filter((c) => hasGrade(grades, c) && !earnsCredit(grades[c.id]));
   const missing = required.filter((c) => !hasGrade(grades, c));
   const names = (list) => list.map((c) => displayCode(c.code)).join(", ");
-  if (below.length) return { id: "foundation", status: "fail", label, detail: `Below C: ${names(below)}.` };
-  if (missing.length) return { id: "foundation", status: "unknown", label, detail: `No grade yet: ${names(missing)}.` };
-  return { id: "foundation", status: "pass", label, detail: `${names(required)} all at C or better.` };
+  const guessed = editable.filter((c) => c.expected);
+  const note = guessed.length ? ` Using the grade you expect for ${names(guessed)}.` : "";
+  if (below.length) return { id: "foundation", status: "fail", label, detail: `Below C: ${names(below)}.${note}`, editable };
+  if (missing.length) return { id: "foundation", status: "unknown", label, detail: `No grade yet: ${names(missing)}.${note}`, editable };
+  return { id: "foundation", status: "pass", label, detail: `${names(required)} all at C or better.${note}`, editable };
 }
 
 /**

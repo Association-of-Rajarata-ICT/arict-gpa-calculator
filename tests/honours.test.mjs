@@ -146,3 +146,60 @@ test("D and E checks are unknown with nothing graded", () => {
   assert.equal(check(r, "dGrades").status, "unknown");
   assert.equal(check(r, "eGrades").status, "unknown");
 });
+
+// ---- expected grades ----
+import { sanitize } from "../src/lib/storage.js";
+
+test("an expected grade fills an ungraded course and is flagged", () => {
+  const courses = [course("ICT1404", 1, 1), course("ICT3411", 3, 1)];
+  const r = evaluateHonours({ courses, grades: { ICT1404: "A" }, expected: { ICT3411: "B+" }, programme: "it" });
+  const gp = r.selected.find((c) => c.code === "ICT3411");
+  assert.equal(gp.grade, "B+");
+  assert.equal(gp.expected, true);
+  assert.equal(r.expectedCount, 1);
+  assert.equal(check(r, "groupProject").status, "pass");
+  assert.match(check(r, "groupProject").detail, /expect/i);
+  assert.equal(r.pending.length, 0);
+});
+
+test("a real grade wins over an expected one", () => {
+  const courses = [course("ICT3411", 3, 1)];
+  const r = evaluateHonours({ courses, grades: { ICT3411: "C" }, expected: { ICT3411: "A" }, programme: "it" });
+  assert.equal(r.selected[0].grade, "C");
+  assert.equal(r.selected[0].expected, false);
+  assert.equal(r.expectedCount, 0);
+  assert.equal(check(r, "groupProject").status, "fail");
+  assert.deepEqual(check(r, "groupProject").editable, []);
+});
+
+test("checks list the ungraded courses a student can set", () => {
+  const courses = [course("ICT3411", 3, 1), course("IDC1201", 1, 2), course("IDC1202", 1, 2, { nonGpa: true })];
+  const r = evaluateHonours({ courses, grades: { IDC1201: "B" }, programme: "it" });
+  assert.deepEqual(check(r, "groupProject").editable.map((c) => c.id), ["ICT3411"]);
+  assert.deepEqual(check(r, "foundation").editable.map((c) => c.id), ["IDC1202"]);
+});
+
+test("an expected grade for IDC 1202 settles the foundation check", () => {
+  const courses = [course("IDC1201", 1, 2), course("IDC1202", 1, 2, { nonGpa: true })];
+  const r = evaluateHonours({ courses, grades: { IDC1201: "B" }, expected: { IDC1202: "C" }, programme: "it" });
+  assert.equal(check(r, "foundation").status, "pass");
+  assert.deepEqual(check(r, "foundation").editable.map((c) => [c.id, c.grade]), [["IDC1202", "C"]]);
+  assert.equal(r.expectedCount, 1);
+});
+
+test("saved expected grades survive sanitize", () => {
+  const s = sanitize({ version: 1, dept: "it", data: { it: { grades: {}, expected: { ICT3411: "B" } } } });
+  assert.deepEqual(s.data.it.expected, { ICT3411: "B" });
+  assert.deepEqual(sanitize({ version: 1, dept: "it", data: { it: {} } }).data.it.expected, {});
+});
+
+import { mergeImported } from "../src/lib/storage.js";
+
+test("an import keeps the expected grades already saved", () => {
+  const prev = { version: 1, dept: "it", data: { it: { grades: {}, expected: { IDC1202: "C" } } } };
+  const next = { dept: "it", data: { it: { grades: { ICT3411: "B" }, expected: {} } } };
+  const merged = mergeImported(prev, next);
+  assert.equal(merged.dept, "it");
+  assert.deepEqual(merged.data.it.grades, { ICT3411: "B" });
+  assert.deepEqual(merged.data.it.expected, { IDC1202: "C" });
+});

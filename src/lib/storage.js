@@ -3,9 +3,10 @@ const KEY = "arict-gpa:v1";
 
 export const EMPTY_STATE = { version: 1, dept: null, data: {} };
 
+// expected holds grades a student expects for courses with no result yet (the honours page only).
 // track is the degree ("bsc" 3 years, "hons" 4 years, null until chosen); goal and targets belong
 // to the next-class planner: the class aimed for and the grades planned for remaining courses.
-export const EMPTY_DEPT_DATA = { grades: {}, eisGrades: {}, moved: {}, hidden: [], custom: [], subjects: null, track: null, goal: null, targets: {} };
+export const EMPTY_DEPT_DATA = { grades: {}, eisGrades: {}, moved: {}, hidden: [], custom: [], subjects: null, track: null, goal: null, targets: {}, expected: {} };
 
 export function loadState() {
   try {
@@ -44,9 +45,20 @@ export function sanitize(input) {
       track: d.track === "bsc" || d.track === "hons" ? d.track : null,
       goal: typeof d.goal === "string" ? d.goal : null,
       targets: isPlainObject(d.targets) ? d.targets : {},
+      expected: isPlainObject(d.expected) ? d.expected : {},
     };
   }
   return { version: 1, dept: typeof input.dept === "string" ? input.dept : null, data };
+}
+
+/** State after an import (EIS or backup): the imported departments replace the saved ones, but the
+ *  expected grades already saved are kept; a real grade still wins over them wherever one arrives. */
+export function mergeImported(prev, next) {
+  const data = { ...prev.data };
+  for (const [id, d] of Object.entries(next.data || {})) {
+    data[id] = { ...d, expected: { ...(prev.data[id]?.expected || {}), ...(d.expected || {}) } };
+  }
+  return { version: 1, dept: next.dept || prev.dept, data };
 }
 
 function isPlainObject(v) {

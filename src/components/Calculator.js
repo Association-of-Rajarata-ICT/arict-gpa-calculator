@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEPARTMENTS } from "@/data/departments";
 import { buildCourses, classFor, computeGpa, computeTerms, countedCourses, formatGpa, getDepartment, latestGradedYear, trackYears, YEARS } from "@/lib/gpa";
-import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, saveProfile, saveState } from "@/lib/storage";
+import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, mergeImported, saveProfile, saveState } from "@/lib/storage";
 import DepartmentPicker from "./DepartmentPicker";
 import EISSection from "./EISSection";
 import SemesterCard from "./SemesterCard";
@@ -160,7 +160,7 @@ export default function Calculator({ intro }) {
     },
     // A restored report or backup replaces the departments it contains and keeps any others.
     importState({ state: next, profile, source }) {
-      setState((s) => ({ version: 1, dept: next.dept || s.dept, data: { ...s.data, ...next.data } }));
+      setState((s) => mergeImported(s, next));
       const target = next.dept || state.dept;
       setYear(latestGradedYear(next.data[target] || state.data[target]));
       if (profile && (profile.name || profile.regNo)) {

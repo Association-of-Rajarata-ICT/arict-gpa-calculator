@@ -47,7 +47,7 @@ export default function ResultsSheet({ result, details, programme }) {
               <td className="border border-black px-2 py-1">{displayCode(c.code)}</td>
               <td className="border border-black px-2 py-1">{c.title}</td>
               <td className="border border-black px-2 py-1">{c.credits}</td>
-              <td className="border border-black px-2 py-1">{c.grade}</td>
+              <td className="border border-black px-2 py-1">{c.expected ? `${c.grade} (expected)` : c.grade}</td>
               <td className="border border-black px-2 py-1">{counted.has(c.id) ? "Yes" : ""}</td>
             </tr>
           ))}

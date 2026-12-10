@@ -134,3 +134,15 @@ test("groupMarks is always a reminder", () => {
   assert.equal(r.gpa, null);
   assert.equal(r.provisional, true);
 });
+
+test("handles a custom course with fractional credits", () => {
+  const r = pickBest([cand("A", 1.5, "A"), cand("B", 4, "B")], 5);
+  assert.equal(r.credits, 5.5);
+  assert.deepEqual(ids(r), ["A", "B"]);
+});
+
+test("D and E checks are unknown with nothing graded", () => {
+  const r = evaluateHonours({ courses: [course("ICT1404", 1, 1)], grades: {}, programme: "it" });
+  assert.equal(check(r, "dGrades").status, "unknown");
+  assert.equal(check(r, "eGrades").status, "unknown");
+});

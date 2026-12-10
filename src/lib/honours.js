@@ -58,15 +58,15 @@ export function evaluateHonours({ courses, grades, programme }) {
         },
     {
       id: "dGrades",
-      status: dCredits <= prog.maxD ? "pass" : "fail",
+      status: credits === 0 ? "unknown" : dCredits <= prog.maxD ? "pass" : "fail",
       label: `No more than ${prog.maxD} credits with D grades`,
-      detail: `${plural(dCredits, "credit")} with D+ or D in your best ${credits}.`,
+      detail: credits === 0 ? "No graded courses in semesters 1–5 yet." : `${plural(dCredits, "credit")} with D+ or D in your best ${credits}.`,
     },
     {
       id: "eGrades",
-      status: eCredits === 0 ? "pass" : "fail",
+      status: credits === 0 ? "unknown" : eCredits === 0 ? "pass" : "fail",
       label: "No credits with an E grade",
-      detail: eCredits === 0 ? "No E grade in your best credits." : `${plural(eCredits, "credit")} with E in your best ${credits}.`,
+      detail: credits === 0 ? "No graded courses in semesters 1–5 yet." : eCredits === 0 ? "No E grade in your best credits." : `${plural(eCredits, "credit")} with E in your best ${credits}.`,
     },
     groupProjectCheck(courses, grades, prog),
     {
@@ -137,8 +137,10 @@ function foundationCheck(courses, grades, prog) {
  * subset with fewer D credits, then fewer E credits.
  */
 export function pickBest(candidates, target = TARGET_CREDITS) {
+  // Credits are counted in tenths, so a custom course with fractional credits (1.5) still fits the table.
+  const units = (n) => Math.round(n * 10);
   const items = [...candidates].sort((a, b) => a.code.localeCompare(b.code));
-  const total = items.reduce((s, c) => s + c.credits, 0);
+  const total = items.reduce((s, c) => s + units(c.credits), 0);
   const best = new Array(total + 1).fill(null);
   best[0] = { points: 0, d: 0, e: 0, items: [] };
 
@@ -148,8 +150,9 @@ export function pickBest(candidates, target = TARGET_CREDITS) {
     const pts = GRADE_POINTS[c.grade] * c.credits;
     const d = D_GRADES.includes(c.grade) ? c.credits : 0;
     const e = c.grade === "E" ? c.credits : 0;
-    for (let t = total; t >= c.credits; t--) {
-      const from = best[t - c.credits];
+    const w = units(c.credits);
+    for (let t = total; t >= w; t--) {
+      const from = best[t - w];
       if (!from) continue;
       const next = { points: from.points + pts, d: from.d + d, e: from.e + e, items: [...from.items, c] };
       if (better(next, best[t])) best[t] = next;
@@ -157,7 +160,7 @@ export function pickBest(candidates, target = TARGET_CREDITS) {
   }
 
   let pick = -1;
-  for (let t = target; t <= total; t++) {
+  for (let t = units(target); t <= total; t++) {
     if (best[t]) {
       pick = t;
       break;
@@ -165,5 +168,5 @@ export function pickBest(candidates, target = TARGET_CREDITS) {
   }
   if (pick < 0) pick = total;
   const chosen = best[pick];
-  return { selected: chosen.items, credits: pick, points: chosen.points };
+  return { selected: chosen.items, credits: pick / 10, points: chosen.points };
 }

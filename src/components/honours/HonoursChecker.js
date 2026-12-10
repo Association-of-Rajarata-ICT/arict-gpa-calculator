@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Info } from "lucide-react";
-import { getDepartment } from "@/lib/gpa";
-import { activeCourses, defaultProgramme, evaluateHonours, PROGRAMMES } from "@/lib/honours";
+import { formatGpa, getDepartment } from "@/lib/gpa";
+import { activeCourses, defaultProgramme, evaluateHonours, MIN_GPA, PROGRAMMES } from "@/lib/honours";
 import { EMPTY_DEPT_DATA, EMPTY_STATE, loadProfile, loadState, mergeImported, saveProfile, saveState } from "@/lib/storage";
 import EISSection from "../EISSection";
 import HeroStage from "../HeroStage";
@@ -108,19 +108,43 @@ export default function HonoursChecker({ intro }) {
                 <Checklist result={result} onExpect={setExpected} />
                 <HonoursCourses result={result} onExpect={setExpected} />
               </div>
-              <aside className="order-1 grid gap-5 lg:sticky lg:top-24 lg:order-2" aria-label="Best 65 credits summary">
+              <aside id="honours-summary" className="order-1 grid scroll-mt-24 gap-5 lg:sticky lg:top-24 lg:order-2" aria-label="Best 65 credits summary">
                 <Headline result={result} onClearExpected={clearExpected} />
                 <FormNumbers result={result} details={details} onDetails={setDetails} deptId={dept.id} />
               </aside>
             </div>
 
             <SelectionInfo />
+
+            {/* On phones the summary scrolls away above the checks, so keep the best-65 GPA in view, as the calculator does. */}
+            <MobileGpaBar result={result} />
           </>
         )}
       </section>
 
       {ready && dept && <ResultsSheet result={result} details={details} programme={PROGRAMMES[programme]} />}
     </>
+  );
+}
+
+function MobileGpaBar({ result }) {
+  const { gpa, expectedCount } = result;
+  return (
+    <a
+      href="#honours-summary"
+      className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-full bg-[#0b0b0b] py-2 pr-2 pl-5 text-white shadow-[0_12px_30px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10 lg:hidden dark:bg-surface"
+    >
+      <span className="min-w-0">
+        <span className="block text-[12px] font-semibold tracking-[0.08em] text-white/60 uppercase">Best 65 GPA</span>
+        {expectedCount > 0 && <span className="block text-[11px] leading-tight font-medium text-[#ff6b6e]">With {expectedCount} expected</span>}
+      </span>
+      <span className="flex items-center gap-3">
+        <span className="font-display text-xl font-extrabold tabular-nums">{formatGpa(gpa)}</span>
+        <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-[#0b0b0b]">
+          {gpa == null ? "Summary" : gpa >= MIN_GPA ? "Meets 3.00" : "Below 3.00"}
+        </span>
+      </span>
+    </a>
   );
 }
 

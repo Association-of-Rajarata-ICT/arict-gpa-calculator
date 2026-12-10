@@ -51,12 +51,13 @@ export function sanitize(input) {
   return { version: 1, dept: typeof input.dept === "string" ? input.dept : null, data };
 }
 
-/** State after an import (EIS or backup): the imported departments replace the saved ones, but the
- *  expected grades already saved are kept; a real grade still wins over them wherever one arrives. */
-export function mergeImported(prev, next) {
+/** State after an import: the imported departments replace the saved ones. A resync from EIS (`source` "eis")
+ *  brings the latest real results, so it clears the expected grades too; a backup restore keeps them. */
+export function mergeImported(prev, next, source) {
   const data = { ...prev.data };
   for (const [id, d] of Object.entries(next.data || {})) {
-    data[id] = { ...d, expected: { ...(prev.data[id]?.expected || {}), ...(d.expected || {}) } };
+    const kept = source === "eis" ? {} : prev.data[id]?.expected || {};
+    data[id] = { ...d, expected: { ...kept, ...(d.expected || {}) } };
   }
   return { version: 1, dept: next.dept || prev.dept, data };
 }

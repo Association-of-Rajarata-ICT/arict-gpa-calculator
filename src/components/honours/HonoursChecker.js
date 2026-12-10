@@ -61,7 +61,7 @@ export default function HonoursChecker({ intro }) {
   const clearExpected = () => setState((s) => ({ ...s, data: { ...s.data, [s.dept]: { ...(s.data[s.dept] || EMPTY_DEPT_DATA), expected: {} } } }));
 
   function importState({ state: next, profile, source }) {
-    setState((s) => mergeImported(s, next));
+    setState((s) => mergeImported(s, next, source));
     setChoice(null);
     if (profile && (profile.name || profile.regNo)) {
       saveProfile({ ...profile, isEis: source === "eis" });

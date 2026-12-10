@@ -195,10 +195,10 @@ test("saved expected grades survive sanitize", () => {
 
 import { mergeImported } from "../src/lib/storage.js";
 
-test("an import keeps the expected grades already saved", () => {
+test("a backup restore keeps the expected grades already saved", () => {
   const prev = { version: 1, dept: "it", data: { it: { grades: {}, expected: { IDC1202: "C" } } } };
   const next = { dept: "it", data: { it: { grades: { ICT3411: "B" }, expected: {} } } };
-  const merged = mergeImported(prev, next);
+  const merged = mergeImported(prev, next, "pdf");
   assert.equal(merged.dept, "it");
   assert.deepEqual(merged.data.it.grades, { ICT3411: "B" });
   assert.deepEqual(merged.data.it.expected, { IDC1202: "C" });
@@ -215,4 +215,12 @@ test("hidden courses are left out and moved ones counted", () => {
   const r = evaluateHonours({ courses, grades: data.grades, programme: "it" });
   assert.ok(!r.selected.some((c) => c.code === "ICT1404"));
   assert.ok(r.selected.some((c) => c.code === "IDC3201"));
+});
+
+test("an EIS resync clears the expected grades", () => {
+  const prev = { version: 1, dept: "it", data: { it: { grades: {}, expected: { IDC1202: "C", ICT3411: "A" } } } };
+  const next = { dept: "it", data: { it: { grades: { ICT1404: "B" }, expected: {} } } };
+  const merged = mergeImported(prev, next, "eis");
+  assert.deepEqual(merged.data.it.expected, {});
+  assert.deepEqual(merged.data.it.grades, { ICT1404: "B" });
 });

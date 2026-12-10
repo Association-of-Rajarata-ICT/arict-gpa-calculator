@@ -160,7 +160,7 @@ export default function Calculator({ intro }) {
     },
     // A restored report or backup replaces the departments it contains and keeps any others.
     importState({ state: next, profile, source }) {
-      setState((s) => mergeImported(s, next));
+      setState((s) => mergeImported(s, next, source));
       const target = next.dept || state.dept;
       setYear(latestGradedYear(next.data[target] || state.data[target]));
       if (profile && (profile.name || profile.regNo)) {

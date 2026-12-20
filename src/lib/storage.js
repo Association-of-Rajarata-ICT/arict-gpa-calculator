@@ -57,7 +57,10 @@ export function mergeImported(prev, next, source) {
   const data = { ...prev.data };
   for (const [id, d] of Object.entries(next.data || {})) {
     const kept = source === "eis" ? {} : prev.data[id]?.expected || {};
-    data[id] = { ...d, expected: { ...kept, ...(d.expected || {}) } };
+    // A degree the student already picked survives an import that does not carry one (EIS only guesses Honours).
+    const prevTrack = prev.data[id]?.track || null;
+    const track = source === "eis" ? prevTrack || d.track || null : d.track || prevTrack;
+    data[id] = { ...d, track, expected: { ...kept, ...(d.expected || {}) } };
   }
   return { version: 1, dept: next.dept || prev.dept, data };
 }
